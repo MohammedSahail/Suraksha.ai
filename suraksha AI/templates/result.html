@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suraksha AI Threat Report</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="result-page">
+
+<div class="container result-container">
+    <header class="app-header result-header">
+        <h1 class="hero-title">SURAKSHA AI Threat Report</h1>
+        <p class="subtitle hero-subtitle">Real-time fraud intelligence result</p>
+    </header>
+
+    <div class="result-main-grid">
+        <!-- LEFT: MAIN RISK METER -->
+        <div class="card glass-panel result-main-card">
+            <div class="risk-meter-container">
+                <canvas id="riskMeterChart"></canvas>
+                <div class="risk-meter-score">
+                    <span id="final-score">0%</span>
+                </div>
+            </div>
+            
+            <div class="threat-badge" id="threat-badge">
+                <span class="badge safe">🟢 Safe</span>
+            </div>
+
+            <div class="threat-details-list">
+                <div class="threat-detail-item">
+                    <span class="detail-label">Scam Type:</span>
+                    <span class="detail-value highlight-text" id="res-scam-type">-</span>
+                </div>
+                <div class="threat-detail-item">
+                    <span class="detail-label">Confidence:</span>
+                    <span class="detail-value" id="res-confidence">-</span>
+                </div>
+                <div class="threat-detail-item">
+                    <span class="detail-label">Input Detected:</span>
+                    <span class="detail-value" id="res-input-type">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: REASONS & PREDICTIONS -->
+        <div class="result-right-column">
+            
+            <!-- Extracted Text (Hidden by default) -->
+            <div class="card glass-panel section-card" id="extracted-text-section" style="display: none;">
+                <h3 id="extracted-text-header">Extracted Text</h3>
+                <div class="extracted-text-box" id="extracted-text-box"></div>
+            </div>
+            
+            <div class="card glass-panel section-card">
+                <h3>Why Flagged</h3>
+                <div class="reasons-grid" id="reasons-grid">
+                    <!-- Icon cards injected via JS -->
+                </div>
+            </div>
+
+            <div class="card glass-panel section-card" id="ner-section" style="display: none;">
+                <h3 style="color: #a855f7;">🔎 Scam Entity Intelligence</h3>
+                <div id="ner-highlight-box" style="padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 8px; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1rem; color: #fff;">
+                    <!-- Highlighted message text goes here -->
+                </div>
+                <div class="reasons-grid" id="ner-cards-grid">
+                    <!-- NER breakdown cards go here -->
+                </div>
+            </div>
+
+            <div class="card glass-panel section-card" id="pattern-section" style="display: none;">
+                <h3 style="color: #00f2fe;">🧠 Scam Pattern Intelligence</h3>
+                <div style="background: rgba(0, 242, 254, 0.05); border: 1px solid rgba(0, 242, 254, 0.2); padding: 1rem; border-radius: 8px; text-align: center;">
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 10px;">Similar Known Scam Match</p>
+                    <h2 id="pattern-match-text" style="color: #00f2fe; margin-bottom: 15px;">92% Similar to Bank KYC Scam Cluster</h2>
+                    
+                    <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                        <div id="pattern-similarity-bar" style="height: 100%; width: 92%; background: linear-gradient(90deg, #00f2fe, #4facfe); border-radius: 4px; box-shadow: 0 0 10px #00f2fe;"></div>
+                    </div>
+                    
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">AI Insight: This appears to be a reworded version of an existing fraud campaign.</p>
+                </div>
+            </div>
+
+            <div class="card glass-panel section-card warning-glow">
+                <h3>AI Predicted Next Scam Step</h3>
+                <ul class="prediction-list" id="prediction-list">
+                    <!-- Predictions injected via JS -->
+                </ul>
+            </div>
+
+            <div class="card glass-panel section-card advice-card">
+                <h3>Safety Advice</h3>
+                <p id="res-advice">-</p>
+            </div>
+
+            <div class="card glass-panel section-card adaptive-feedback">
+                <div id="feedback-ui">
+                    <h3>Adaptive AI Feedback</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">Help the model adapt to emerging threats. Was this analysis accurate?</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="feedback-btn" onclick="submitFeedback('yes')">✅ Yes</button>
+                        <button class="feedback-btn" onclick="submitFeedback('no')">❌ No, Report New Pattern</button>
+                    </div>
+                </div>
+                <div id="learning-animation" style="display:none; text-align: center; padding: 10px;">
+                    <div class="neural-spinner" style="font-size: 2.5rem; animation: pulseGlow 1.5s infinite;">🧠</div>
+                    <p style="color: var(--neon-cyan); margin-top: 10px; font-weight: bold; font-size: 0.9rem;">Updating Neural Weights...</p>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">Threat pattern sent to institutional database.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="result-actions">
+        <button class="primary-btn pulse-btn" onclick="window.location.href='/'">
+            <span class="btn-icon">🛡️</span> Scan Another Threat
+        </button>
+        <button class="secondary-btn action-btn" onclick="window.print()">
+            📥 Download Report
+        </button>
+        <button class="secondary-btn action-btn" onclick="exportThreatData()">
+            🏢 Export Institutional JSON
+        </button>
+        <button class="secondary-btn action-btn" onclick="window.location.href='https://cybercrime.gov.in'">
+            🚨 Report Scam
+        </button>
+        <button class="secondary-btn action-btn" onclick="window.location.href='/'">
+            🤖 Ask AI Assistant
+        </button>
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+    // Run result population immediately on this page
+    window.onload = function() {
+        if (typeof loadResultPage === 'function') {
+            loadResultPage();
+        }
+    };
+</script>
+
+</body>
+</html>

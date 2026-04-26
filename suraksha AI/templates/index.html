@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SURAKSHA AI - Threat Intelligence Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- FULL SCREEN LOADING OVERLAY -->
+<div id="loading-overlay" class="loading-overlay" style="display:none;">
+    <div class="loading-content glass-panel">
+        <div class="shield-spinner">🛡️</div>
+        <h2 id="loading-text" class="loading-text">Scanning Threat...</h2>
+        <div class="progress-bar-container">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+</div>
+
+<div class="app-layout" id="dashboard-view">
+    <!-- LEFT SIDEBAR -->
+    <nav class="sidebar glass-panel">
+        <div class="sidebar-header">
+            <div class="logo-icon">🛡️</div>
+            <h2>SURAKSHA <span class="text-neon">AI</span></h2>
+        </div>
+        
+        <div class="sidebar-section">
+            <p class="sidebar-subtitle">MAIN MENU</p>
+            <ul class="nav-list">
+                <li class="nav-item active" onclick="window.location.href='/'">
+                    <span class="nav-icon">📊</span> Dashboard
+                </li>
+                <li class="nav-item" onclick="window.location.href='/scan-history'">
+                    <span class="nav-icon">📁</span> Scan History
+                </li>
+                <li class="nav-item" onclick="window.location.href='/global-trends'">
+                    <span class="nav-icon">📈</span> Global Trends
+                </li>
+            </ul>
+        </div>
+        
+        <div class="sidebar-section">
+            <p class="sidebar-subtitle">DETECTION TOOLS</p>
+            <ul class="nav-list">
+                <li class="nav-item" onclick="switchTab('message')"><span class="nav-icon">💬</span> Message / SMS</li>
+                <li class="nav-item" onclick="switchTab('link')"><span class="nav-icon">🔗</span> Link / URL</li>
+                <li class="nav-item" onclick="switchTab('upi')"><span class="nav-icon">💸</span> UPI Check</li>
+                <li class="nav-item" onclick="switchTab('call')"><span class="nav-icon">📞</span> Call Detector</li>
+                <li class="nav-item" onclick="switchTab('screenshot')"><span class="nav-icon">📸</span> Screenshot</li>
+                <li class="nav-item" onclick="switchTab('pattern')"><span class="nav-icon">🧠</span> Pattern Scan</li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <p class="sidebar-subtitle">PREMIUM PROTECTION</p>
+            <ul class="nav-list">
+                <li class="nav-item" onclick="window.location.href='/mobile-protect'"><span class="nav-icon">📱</span> Encrypt Mobile</li>
+                <li class="nav-item" onclick="window.location.href='/gmail-protect'"><span class="nav-icon">📧</span> Encrypt Gmail</li>
+            </ul>
+        </div>
+
+
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+        <!-- TOP HEADER -->
+        <header class="top-header glass-panel">
+            <div class="header-left">
+                <h1>Welcome back, User 👋</h1>
+                <p>Stay safe, our AI is protecting you.</p>
+            </div>
+            <div class="header-right">
+                <div class="live-shield-badge">
+                    <span class="pulse-dot"></span>
+                    ACTIVE & PROTECTED
+                </div>
+                <div class="header-icon">🔔</div>
+                <div class="header-icon">🌓</div>
+                <div class="user-avatar">👤</div>
+            </div>
+        </header>
+
+        <!-- STATS CARDS ROW -->
+        <div class="stats-row">
+            <div class="stat-card glass-panel hover-lift" id="card-scans">
+                <div class="stat-icon" style="background: rgba(0, 242, 254, 0.1); color: var(--neon-cyan); border-color: rgba(0, 242, 254, 0.3);">🔍</div>
+                <div class="stat-info">
+                    <h3>Total Scans</h3>
+                    <p id="total-scans-counter">1,248</p>
+                    <span class="stat-trend positive">Live Tracking</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel hover-lift" id="card-threats">
+                <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">🚨</div>
+                <div class="stat-info">
+                    <h3>Threats Detected</h3>
+                    <p id="threats-detected-counter">312</p>
+                    <span class="stat-trend negative">High Risk Neutralized</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel hover-lift" id="card-accuracy">
+                <div class="stat-icon" style="background: rgba(168, 85, 247, 0.1); color: #a855f7; border-color: rgba(168, 85, 247, 0.3);">🧠</div>
+                <div class="stat-info">
+                    <h3>AI Accuracy</h3>
+                    <p id="ai-accuracy-counter">98.4%</p>
+                    <span class="stat-trend positive" id="accuracy-subtext">+0.2% today</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel hover-lift" id="card-protected">
+                <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border-color: rgba(16, 185, 129, 0.3);">🛡️</div>
+                <div class="stat-info">
+                    <h3>People Protected</h3>
+                    <p id="people-protected-counter">890</p>
+                    <span class="stat-trend positive">Secured Today</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- GLOBAL ACTIVITY TICKER -->
+        <div class="activity-ticker glass-panel" style="margin-top: 20px; padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 15px; border-left: 3px solid var(--neon-cyan);">
+            <strong style="color: var(--neon-cyan); white-space: nowrap;">Live Global Feed:</strong>
+            <div style="overflow: hidden; flex: 1;">
+                <p id="live-activity-text" style="margin: 0; font-size: 0.9rem; animation: fadeUpdate 1s;">🛡️ Real-time threat intelligence network active...</p>
+            </div>
+        </div>
+
+        <!-- CORE ANALYSIS SECTION -->
+        <div class="analysis-section">
+            <div class="analysis-card glass-panel">
+                <div class="card-header-flex">
+                    <div>
+                        <h2>Analyze Suspicious Activity</h2>
+                        <p class="subtitle">Paste suspicious content and let AI detect fraud instantly.</p>
+                    </div>
+                    <div class="lang-selector">
+                        <select id="lang" class="modern-select">
+                            <option value="en">🌐 English</option>
+                            <option value="hi">🌐 Hindi</option>
+                            <option value="kn">🌐 Kannada</option>
+                            <option value="te">🌐 Telugu</option>
+                            <option value="ta">🌐 Tamil</option>
+                            <option value="bn">🌐 Bengali</option>
+                            <option value="mr">🌐 Marathi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- TABS (Modern Pills) -->
+                <div class="tabs-pills">
+                    <button class="tab-btn active" onclick="switchTab('message')">💬 Message</button>
+                    <button class="tab-btn" onclick="switchTab('link')">🔗 Link</button>
+                    <button class="tab-btn" onclick="switchTab('upi')">💸 UPI ID</button>
+                    <button class="tab-btn" onclick="switchTab('call')">📞 Call Detector</button>
+                    <button class="tab-btn" onclick="switchTab('screenshot')">📸 Screenshot</button>
+                    <button class="tab-btn" onclick="switchTab('pattern')">🧠 Pattern Scan</button>
+                </div>
+
+                <!-- TAB CONTAINERS -->
+                <div class="tab-container input-container">
+                    <div id="tab-message" class="tab-content active">
+                        <textarea id="msg-message" class="modern-textarea large-input" placeholder="Paste suspicious SMS or WhatsApp message here..."></textarea>
+                    </div>
+                    <div id="tab-link" class="tab-content">
+                        <textarea id="msg-link" class="modern-textarea large-input" placeholder="Paste suspicious link or URL here... e.g. https://bit.ly/sbi-kyc-update"></textarea>
+                    </div>
+                    <div id="tab-upi" class="tab-content">
+                        <textarea id="msg-upi" class="modern-textarea large-input" placeholder="Paste UPI ID here... e.g. prize@oksbi or payment123@ybl"></textarea>
+                    </div>
+                    
+                    <!-- Call Detector Audio Options -->
+                    <div id="tab-call" class="tab-content">
+                        <div class="audio-scanner-container">
+                            <p class="upload-subtext" style="text-align: center; margin-bottom: 1rem;">Upload or record suspicious calls for instant ASR fraud detection.</p>
+                            <div class="audio-options" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                <div class="audio-card glass-panel hover-lift" id="record-card" style="flex: 1; padding: 1.5rem; text-align: center; border-radius: var(--border-radius-md); border: 1px solid rgba(255,255,255,0.1);">
+                                    <div class="audio-icon" style="font-size: 2.5rem; margin-bottom: 0.5rem;">🎙️</div>
+                                    <h4 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">Record Live Audio</h4>
+                                    <select id="audio-lang" class="modern-input" style="margin: 10px 0; width: 100%; padding: 0.5rem; border-radius: 5px;">
+                                        <option value="en-IN">English (India)</option>
+                                        <option value="hi-IN">Hindi</option>
+                                        <option value="ta-IN">Tamil</option>
+                                        <option value="te-IN">Telugu</option>
+                                    </select>
+                                    <button id="start-record-btn" class="secondary-btn pulse-btn-red" onclick="startRecording()" style="width: 100%; margin-top: 10px;">🔴 Start Recording</button>
+                                    <button id="stop-record-btn" class="secondary-btn" onclick="stopRecording()" style="width: 100%; display: none; margin-top: 10px; border-color: #ef4444; color: #ef4444;">⏹️ Stop Recording</button>
+                                    <div id="recording-waveform" class="waveform" style="display: none; justify-content: center; gap: 4px; height: 30px; margin-top: 15px; align-items: center;">
+                                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                                    </div>
+                                </div>
+                                <div class="audio-card glass-panel hover-lift" id="upload-audio-card" onclick="document.getElementById('audio-upload').click()" style="flex: 1; padding: 1.5rem; text-align: center; border-radius: var(--border-radius-md); border: 1px dashed rgba(255,255,255,0.2); cursor: pointer; transition: 0.3s;">
+                                    <div class="audio-icon" style="font-size: 2.5rem; margin-bottom: 0.5rem; animation: float 3s ease-in-out infinite;">📂</div>
+                                    <h4 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">Upload Audio File</h4>
+                                    <p class="upload-subtext" style="font-size: 0.8rem; color: var(--text-secondary);">MP3, WAV, M4A</p>
+                                    <input type="file" id="audio-upload" accept="audio/*" hidden onchange="previewAudioFile(event)">
+                                    <div id="audio-file-name" style="color: var(--neon-cyan); font-size: 0.85rem; margin-top: 10px; word-break: break-all;"></div>
+                                </div>
+                            </div>
+                            <div id="live-transcript-box" class="extracted-text-box" style="display: none; margin-top: 1rem; text-align: left;">
+                                <h4 style="color: var(--neon-cyan); margin-bottom: 5px;">Live Transcript</h4>
+                                <p id="live-transcript-text" style="font-style: italic; color: #ddd;"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Screenshot Option -->
+                    <div id="tab-screenshot" class="tab-content">
+                        <div class="upload-area glass-panel" id="upload-area" onclick="document.getElementById('image-upload').click()">
+                            <div class="upload-icon" style="font-size: 3rem; margin-bottom: 1rem; animation: float 3s ease-in-out infinite;">📸</div>
+                            <h3>Upload Scam Screenshot</h3>
+                            <p class="upload-subtext">Drag & drop or click to browse</p>
+                            <input type="file" id="image-upload" accept="image/*" hidden onchange="previewImage(event)">
+                            <img id="image-preview" src="" alt="Preview" style="display: none; max-width: 100%; border-radius: var(--border-radius-sm); margin-top: 1rem;">
+                        </div>
+                    </div>
+                    
+                    <!-- Pattern Scan Option -->
+                    <div id="tab-pattern" class="tab-content">
+                        <div class="audio-scanner-container" style="text-align: center;">
+                            <div class="audio-icon" style="font-size: 3rem; margin-bottom: 0.5rem; text-shadow: 0 0 20px rgba(168, 85, 247, 0.8);">🧠</div>
+                            <h3 style="margin-bottom: 0.5rem; color: #a855f7;">AI Scam Pattern Intelligence</h3>
+                            <p class="upload-subtext" style="margin-bottom: 1.5rem;">The AI will project your text into a Semantic Vector Space to find hidden links to known fraud clusters.</p>
+                            <textarea id="msg-pattern" class="modern-textarea large-input" placeholder="Paste any message here to find its Scam Cluster..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-footer">
+                    <p class="character-counter">End-to-End Encrypted Analysis</p>
+                    <button class="primary-btn glow-btn massive-btn" onclick="analyze()">
+                        🔍 Analyze Threat
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOWER ANALYTICS ROW -->
+            <div class="lower-dashboard">
+                <div class="dashboard-card glass-panel hover-lift">
+                    <h3>Recent Activity</h3>
+                    <ul class="activity-list">
+                        <li><span class="badge warning">SMS</span> Suspicious KYC message analyzed <span class="time">Just now</span></li>
+                        <li><span class="badge danger">UPI</span> Fake handle detected <span class="time">5m ago</span></li>
+                        <li><span class="badge safe">Link</span> Verified safe domain <span class="time">12m ago</span></li>
+                        <li><span class="badge warning">Audio</span> Vishing attempt blocked <span class="time">1h ago</span></li>
+                    </ul>
+                </div>
+                <div class="dashboard-card glass-panel hover-lift">
+                    <h3>Threat Distribution</h3>
+                    <div class="chart-container" style="position: relative; height: 180px; width: 100%; display: flex; justify-content: center;">
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                </div>
+                <div class="dashboard-card glass-panel hover-lift">
+                    <h3>Security Intel</h3>
+                    <div class="security-tip">
+                        <div class="tip-icon">🛡️</div>
+                        <div class="tip-content">
+                            <h4>Never share OTP</h4>
+                            <p>Real bank employees will never ask for your One-Time Password over phone or SMS.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR (CHATBOT) -->
+    <aside class="right-sidebar glass-panel">
+        <div class="chat-header">
+            <div class="bot-avatar">🤖</div>
+            <div>
+                <h3>AI Assistant</h3>
+                <p class="online-status"><span class="pulse-dot green"></span> Online</p>
+            </div>
+        </div>
+        
+        <div class="quick-prompts">
+            <span class="prompt-pill" onclick="document.getElementById('chat-input').value='What is OTP scam?'; sendChat();">OTP Scam</span>
+            <span class="prompt-pill" onclick="document.getElementById('chat-input').value='How to report cyber crime?'; sendChat();">Report Fraud</span>
+            <span class="prompt-pill" onclick="document.getElementById('chat-input').value='How to check fake link?'; sendChat();">Check Link</span>
+        </div>
+
+        <div class="chat-box" id="chat-box">
+            <!-- Messages injected by JS -->
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" class="modern-input" placeholder="Ask anything..." onkeypress="if(event.key === 'Enter') sendChat()">
+            <button class="chat-send-btn" onclick="sendChat()">➤</button>
+        </div>
+    </aside>
+
+</div>
+
+<!-- BOTTOM STATUS BAR -->
+<footer class="status-bar glass-panel">
+    <div class="status-modules">
+        <span class="module on">✅ Real-Time Scanning</span>
+        <span class="module on">✅ AI Threat Detection</span>
+        <span class="module on">✅ Fraud Intelligence</span>
+        <span class="module on">✅ Data Encryption</span>
+    </div>
+    <div class="status-message">
+        <span style="color: #10b981;">🛡️ You are Protected</span>
+    </div>
+</footer>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" style="position: fixed; bottom: 50px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 9999;"></div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

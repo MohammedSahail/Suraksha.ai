@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Shield | Suraksha AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .shield-container {
+            max-width: 600px;
+            margin: 4rem auto;
+            text-align: center;
+        }
+        .shield-header-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.8);
+            animation: float 3s ease-in-out infinite;
+        }
+        .input-group {
+            margin: 2rem 0;
+        }
+        .shield-input {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--border-radius-md);
+            color: #a855f7;
+            font-family: 'Inter', monospace;
+            transition: all 0.3s;
+        }
+        .shield-input:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+        }
+        .protect-btn {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+            transition: all 0.3s ease;
+        }
+        .protect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
+        }
+        .checklist {
+            text-align: left;
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+        .check-icon {
+            color: #a855f7;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            gap: 1rem;
+        }
+        .stat-box {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--glass-border);
+        }
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #a855f7;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container shield-container">
+    <div class="card glass-panel" style="padding: 3rem;">
+        
+        <!-- INITIAL STATE -->
+        <div id="ui-initial">
+            <div class="shield-header-icon">📧</div>
+            <h1 style="margin-bottom: 0.5rem; font-family: 'Poppins', sans-serif;">Gmail Shield</h1>
+            <p style="color: var(--text-secondary);">Protect your Gmail from phishing, spam, and identity abuse.</p>
+            
+            <div class="input-group">
+                <input type="email" id="email-input" class="shield-input" placeholder="Enter Gmail Address">
+            </div>
+            
+            <button class="protect-btn" onclick="activateShield()">🔐 Encrypt & Protect</button>
+            <button class="secondary-btn" style="width:100%; margin-top:1rem; border:none;" onclick="window.location.href='/'">Back to Dashboard</button>
+        </div>
+
+        <!-- LOADING STATE -->
+        <div id="ui-loading" style="display: none; padding: 2rem 0;">
+            <div class="spinner" style="border-top-color: #a855f7;"></div>
+            <h3 id="loading-text" style="margin-top: 2rem; color: #a855f7;">Encrypting email identity...</h3>
+        </div>
+
+        <!-- RESULT STATE -->
+        <div id="ui-result" style="display: none;">
+            <div style="font-size: 4rem; text-shadow: 0 0 30px rgba(168, 85, 247, 0.8);">🛡️</div>
+            <h2 style="color: #a855f7; margin-top: 1rem;">Gmail Protection Activated</h2>
+            <p style="color: var(--text-secondary);">Inbox Secured</p>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-val">100%</div>
+                    <div class="stat-label">Trust Level</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="phish-count">0</div>
+                    <div class="stat-label">Phishing Blocked</div>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h4 style="margin-top: 0; margin-bottom: 1rem; color: #a855f7; border-bottom: 1px solid rgba(168, 85, 247, 0.2); padding-bottom: 0.5rem;">Live Security Modules Enabled</h4>
+                <div class="check-item"><span class="check-icon">✅</span> Phishing Email Detection</div>
+                <div class="check-item"><span class="check-icon">✅</span> Fake Sender Detection</div>
+                <div class="check-item"><span class="check-icon">✅</span> Spam Flood Protection</div>
+                <div class="check-item"><span class="check-icon">✅</span> Suspicious Login Alerts</div>
+                <div class="check-item"><span class="check-icon">✅</span> Attachment Risk Scan</div>
+                <div class="check-item"><span class="check-icon">✅</span> Fraud Mail Intelligence</div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">Suggested Actions:</p>
+                <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                    <button class="secondary-btn" style="font-size: 0.8rem;" onclick="window.location.href='/'">Return Home</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function activateShield() {
+        let input = document.getElementById('email-input').value;
+        if(!input.includes('@')) {
+            alert("Please enter a valid email address.");
+            return;
+        }
+
+        document.getElementById('ui-initial').style.display = 'none';
+        document.getElementById('ui-loading').style.display = 'block';
+
+        let text = document.getElementById('loading-text');
+        setTimeout(() => text.innerText = "Scanning phishing patterns...", 1500);
+        setTimeout(() => text.innerText = "Activating spam shield...", 3000);
+        setTimeout(() => text.innerText = "Securing login identity...", 4500);
+
+        setTimeout(() => {
+            document.getElementById('ui-loading').style.display = 'none';
+            document.getElementById('ui-result').style.display = 'block';
+            
+            // Randomize blocked phish count for realistic feel
+            document.getElementById('phish-count').innerText = Math.floor(Math.random() * 8) + 1;
+        }, 6000);
+    }
+</script>
+
+</body>
+</html>

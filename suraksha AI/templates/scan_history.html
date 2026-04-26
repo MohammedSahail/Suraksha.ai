@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan History | SURAKSHA AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9rem; }
+        .history-table th { background: rgba(0,0,0,0.4); color: var(--text-secondary); text-align: left; padding: 15px; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+        .history-table td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #e2e8f0; vertical-align: middle; }
+        .history-table tr:hover { background: rgba(255,255,255,0.02); }
+        .type-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: rgba(0,242,254,0.1); color: var(--neon-cyan); border: 1px solid rgba(0,242,254,0.3); }
+        .action-btn { background: transparent; border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 0.8rem; }
+        .action-btn:hover { background: rgba(255,255,255,0.1); }
+        .filter-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-input { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 10px 15px; border-radius: 8px; flex: 1; min-width: 200px; }
+        .filter-select { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 10px 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- LEFT SIDEBAR -->
+    <nav class="sidebar glass-panel">
+        <div class="sidebar-header">
+            <div class="logo-icon">🛡️</div>
+            <h2>SURAKSHA <span class="text-neon">AI</span></h2>
+        </div>
+        
+        <div class="sidebar-section">
+            <p class="sidebar-subtitle">MAIN MENU</p>
+            <ul class="nav-list">
+                <li class="nav-item" onclick="window.location.href='/'"><span class="nav-icon">📊</span> Dashboard</li>
+                <li class="nav-item active"><span class="nav-icon">📁</span> Scan History</li>
+                <li class="nav-item" onclick="window.location.href='/global-trends'"><span class="nav-icon">📈</span> Global Trends</li>
+            </ul>
+        </div>
+
+
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content" style="grid-column: 2 / 4;">
+        <header class="top-header glass-panel" style="margin-bottom: 20px;">
+            <div class="header-left">
+                <h1>📁 Scan History</h1>
+                <p>Track all previous threat scans and investigations.</p>
+            </div>
+            <div class="header-right">
+                <button class="action-btn" onclick="clearHistory()" style="border-color: #ef4444; color: #ef4444;">🗑️ Clear History</button>
+            </div>
+        </header>
+
+        <div class="glass-panel" style="padding: 25px; border-radius: var(--border-radius-lg);">
+            <div class="filter-bar">
+                <input type="text" id="searchInput" class="filter-input" placeholder="Search by input text, type, or threat..." onkeyup="filterTable()">
+                <select id="typeFilter" class="filter-select" onchange="filterTable()">
+                    <option value="">All Types</option>
+                    <option value="message">Message</option>
+                    <option value="link_only">Link</option>
+                    <option value="upi_only">UPI</option>
+                    <option value="call_transcript">Call Audio</option>
+                    <option value="screenshot">Screenshot</option>
+                </select>
+                <select id="riskFilter" class="filter-select" onchange="filterTable()">
+                    <option value="">All Risks</option>
+                    <option value="SAFE">Safe</option>
+                    <option value="SUSPICIOUS">Suspicious</option>
+                    <option value="HIGH RISK">High Risk</option>
+                </select>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="history-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Input Content</th>
+                            <th>Threat Scored</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr><td colspan="6" style="text-align: center;">Loading history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+let scanData = [];
+
+function fetchHistory() {
+    fetch('/api/history')
+    .then(res => res.json())
+    .then(data => {
+        scanData = data;
+        renderTable(data);
+    });
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById('historyBody');
+    tbody.innerHTML = '';
+    
+    if(data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No scan history found.</td></tr>';
+        return;
+    }
+    
+    data.forEach(row => {
+        let statusBadge = `<span class="badge safe">SAFE</span>`;
+        if (row.score > 70) statusBadge = `<span class="badge danger">HIGH RISK</span>`;
+        else if (row.score > 30) statusBadge = `<span class="badge warning">SUSPICIOUS</span>`;
+        
+        let typeText = row.input_type || 'text';
+        let typeBadge = `<span class="type-badge">${typeText.toUpperCase().replace('_', ' ')}</span>`;
+        
+        let shortText = row.input_text.length > 50 ? row.input_text.substring(0, 50) + '...' : row.input_text;
+        
+        let date = new Date(row.timestamp + "Z").toLocaleString();
+        
+        let tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td style="color: var(--text-secondary); font-size: 0.8rem;">${date}</td>
+            <td>${typeBadge}</td>
+            <td style="font-family: monospace;">${shortText}</td>
+            <td><strong>${row.score}/100</strong></td>
+            <td>${statusBadge}</td>
+            <td style="display:flex; gap:8px;">
+                <button class="action-btn" onclick="alert('Raw Data:\\n' + JSON.stringify(${JSON.stringify(row).replace(/"/g, '&quot;')}, null, 2))">View Report</button>
+                <button class="action-btn" style="border-color:#ef4444; color:#ef4444;" onclick="deleteScan(${row.id})">Delete</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function deleteScan(id) {
+    if(confirm("Delete this scan record?")) {
+        fetch('/api/history/delete/' + id, { method: 'POST' })
+        .then(() => fetchHistory());
+    }
+}
+
+function filterTable() {
+    let search = document.getElementById('searchInput').value.toLowerCase();
+    let type = document.getElementById('typeFilter').value;
+    let risk = document.getElementById('riskFilter').value;
+    
+    let filtered = scanData.filter(row => {
+        let matchSearch = row.input_text.toLowerCase().includes(search) || row.scam_types.toLowerCase().includes(search);
+        let matchType = type === "" || row.input_type === type;
+        
+        let matchRisk = true;
+        if (risk === "SAFE") matchRisk = row.score <= 30;
+        else if (risk === "SUSPICIOUS") matchRisk = row.score > 30 && row.score <= 70;
+        else if (risk === "HIGH RISK") matchRisk = row.score > 70;
+        
+        return matchSearch && matchType && matchRisk;
+    });
+    renderTable(filtered);
+}
+
+function clearHistory() {
+    if(confirm("Are you sure you want to delete all scan history?")) {
+        fetch('/api/history/clear', { method: 'POST' })
+        .then(() => fetchHistory());
+    }
+}
+
+window.onload = function() {
+    fetchHistory();
+    setInterval(fetchHistory, 2000); // Live refresh every 2 seconds
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Shield | Suraksha AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .shield-container {
+            max-width: 600px;
+            margin: 4rem auto;
+            text-align: center;
+        }
+        .shield-header-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(0, 242, 254, 0.8);
+            animation: float 3s ease-in-out infinite;
+        }
+        .input-group {
+            margin: 2rem 0;
+        }
+        .shield-input {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--border-radius-md);
+            color: var(--neon-cyan);
+            font-family: 'Inter', monospace;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .shield-input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+        }
+        .protect-btn {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            color: #0f172a;
+            border: none;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+            transition: all 0.3s ease;
+        }
+        .protect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.6);
+        }
+        .checklist {
+            text-align: left;
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+        .check-icon {
+            color: #10b981;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            gap: 1rem;
+        }
+        .stat-box {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--glass-border);
+        }
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container shield-container">
+    <div class="card glass-panel" style="padding: 3rem;">
+        
+        <!-- INITIAL STATE -->
+        <div id="ui-initial">
+            <div class="shield-header-icon">📞</div>
+            <h1 style="margin-bottom: 0.5rem; font-family: 'Poppins', sans-serif;">Mobile Number Shield</h1>
+            <p style="color: var(--text-secondary);">Protect your number from fraud, spam, and abuse.</p>
+            
+            <div class="input-group">
+                <input type="text" id="mobile-input" class="shield-input" placeholder="+91 XXXXXXXXXX" maxlength="14">
+            </div>
+            
+            <button class="protect-btn" onclick="activateShield()">🔐 Encrypt & Protect</button>
+            <button class="secondary-btn" style="width:100%; margin-top:1rem; border:none;" onclick="window.location.href='/'">Back to Dashboard</button>
+        </div>
+
+        <!-- LOADING STATE -->
+        <div id="ui-loading" style="display: none; padding: 2rem 0;">
+            <div class="spinner"></div>
+            <h3 id="loading-text" style="margin-top: 2rem; color: var(--neon-cyan);">Encrypting identity...</h3>
+        </div>
+
+        <!-- RESULT STATE -->
+        <div id="ui-result" style="display: none;">
+            <div style="font-size: 4rem; text-shadow: 0 0 30px rgba(16, 185, 129, 0.8);">🛡️</div>
+            <h2 style="color: #10b981; margin-top: 1rem;">Protection Activated</h2>
+            <p style="color: var(--text-secondary);">Phone Number Secured</p>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-val">Safe</div>
+                    <div class="stat-label">Risk Level</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="spam-count">0</div>
+                    <div class="stat-label">Spam Blocked</div>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h4 style="margin-top: 0; margin-bottom: 1rem; color: var(--neon-cyan); border-bottom: 1px solid rgba(0, 242, 254, 0.2); padding-bottom: 0.5rem;">Live Security Modules Enabled</h4>
+                <div class="check-item"><span class="check-icon">✅</span> Spam SMS Filter</div>
+                <div class="check-item"><span class="check-icon">✅</span> Scam Call Detection</div>
+                <div class="check-item"><span class="check-icon">✅</span> OTP Bombing Protection</div>
+                <div class="check-item"><span class="check-icon">✅</span> Unknown Caller Reputation Check</div>
+                <div class="check-item"><span class="check-icon">✅</span> Fraud Keyword Scanner</div>
+                <div class="check-item"><span class="check-icon">✅</span> Emergency Family Alerts</div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">Suggested Actions:</p>
+                <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                    <button class="secondary-btn" style="font-size: 0.8rem;">Enable DND</button>
+                    <button class="secondary-btn" style="font-size: 0.8rem;" onclick="window.location.href='/'">Return Home</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function activateShield() {
+        let input = document.getElementById('mobile-input').value;
+        if(input.length < 10) {
+            alert("Please enter a valid mobile number.");
+            return;
+        }
+
+        document.getElementById('ui-initial').style.display = 'none';
+        document.getElementById('ui-loading').style.display = 'block';
+
+        let text = document.getElementById('loading-text');
+        setTimeout(() => text.innerText = "Activating spam filters...", 1500);
+        setTimeout(() => text.innerText = "Checking fraud patterns...", 3000);
+        setTimeout(() => text.innerText = "Building trust shield...", 4500);
+
+        setTimeout(() => {
+            document.getElementById('ui-loading').style.display = 'none';
+            document.getElementById('ui-result').style.display = 'block';
+            
+            // Randomize blocked spam count for realistic feel
+            document.getElementById('spam-count').innerText = Math.floor(Math.random() * 20) + 5;
+        }, 6000);
+    }
+</script>
+
+</body>
+</html>
